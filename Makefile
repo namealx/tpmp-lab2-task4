@@ -60,8 +60,4 @@ run: $(TARGET) | $(DATADIR)
 check: all
 	@echo "Проверка пройдена"
 
-# Дистрибутивная проверка
-distcheck: all
-	@echo "Дистрибутивная проверка пройдена"
-
-.PHONY: all clean distclean run check distcheck
+.PHONY: all clean distclean run check
