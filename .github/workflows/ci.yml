@@ -1,0 +1,47 @@
+name: C Build and Test
+
+on:
+  push:
+    branches: [ main, master, development ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      
+    - name: Install dependencies
+      run: sudo apt-get update && sudo apt-get install -y build-essential
+      
+    - name: Create data directory
+      run: mkdir -p data
+      
+    - name: Build with Make
+      run: make
+      
+    - name: Verify executable was created
+      run: |
+        if [ -f bin/region_program ]; then
+          echo "Executable created successfully at bin/region_program"
+          ls -la bin/
+        else
+          echo "Executable not found!"
+          exit 1
+        fi
+      
+    - name: Run check target
+      run: make check
+      
+    - name: Run distcheck target
+      run: make distcheck
+      
+    - name: List all build artifacts
+      run: |
+        echo "=== Object files ==="
+        ls -la obj/ || echo "obj directory not found"
+        echo "=== Binary files ==="
+        ls -la bin/ || echo "bin directory not found"
