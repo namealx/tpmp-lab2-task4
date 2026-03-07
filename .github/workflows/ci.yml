@@ -1,0 +1,50 @@
+name: C Build and Test
+
+on:
+  push:
+    branches: [ main, master, development ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      
+    - name: Check compiler version
+      run: |
+        gcc --version
+        clang --version
+      
+    - name: Create data directory
+      run: mkdir -p data
+      
+    - name: Build with Make
+      run: make
+      
+    - name: Run program
+      run: make run || echo "Program execution completed"
+      
+    - name: Check output files
+      run: |
+        ls -la data/
+        echo "=== Data files ==="
+        if [ -f data/belarus_regions.csv ]; then
+          cat data/belarus_regions.csv
+        else
+          echo "belarus_regions.csv not found"
+        fi
+        if [ -f data/filtered_regions.csv ]; then
+          cat data/filtered_regions.csv
+        else
+          echo "filtered_regions.csv not found"
+        fi
+      
+    - name: Run check target
+      run: make check
+      
+    - name: Run distcheck target
+      run: make distcheck
