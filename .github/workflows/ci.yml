@@ -8,16 +8,14 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
       
-    - name: Check compiler version
-      run: |
-        gcc --version
-        clang --version
+    - name: Install dependencies
+      run: sudo apt-get update && sudo apt-get install -y build-essential
       
     - name: Create data directory
       run: mkdir -p data
@@ -25,22 +23,14 @@ jobs:
     - name: Build with Make
       run: make
       
-    - name: Run program
-      run: make run || echo "Program execution completed"
-      
-    - name: Check output files
+    - name: Verify executable was created
       run: |
-        ls -la data/
-        echo "=== Data files ==="
-        if [ -f data/belarus_regions.csv ]; then
-          cat data/belarus_regions.csv
+        if [ -f bin/region_program ]; then
+          echo "Executable created successfully at bin/region_program"
+          ls -la bin/
         else
-          echo "belarus_regions.csv not found"
-        fi
-        if [ -f data/filtered_regions.csv ]; then
-          cat data/filtered_regions.csv
-        else
-          echo "filtered_regions.csv not found"
+          echo "Executable not found!"
+          exit 1
         fi
       
     - name: Run check target
@@ -48,3 +38,10 @@ jobs:
       
     - name: Run distcheck target
       run: make distcheck
+      
+    - name: List all build artifacts
+      run: |
+        echo "=== Object files ==="
+        ls -la obj/ || echo "obj directory not found"
+        echo "=== Binary files ==="
+        ls -la bin/ || echo "bin directory not found"
